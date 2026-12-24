@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 第十一届米兰设计周大赛 · 赛道监控与备赛看板</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- 左侧标题与状态 -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              2027 第十一届米兰设计周大赛 · 赛道监控与备赛看板
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
+              <span id="snapshotBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                当前数据快照：2026-12-24（已检查）
+              </span>
+              <span class="hidden sm:inline text-slate-300">|</span>
+              <span>支持对接 GitHub Actions 自动抓取输出</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧操作按钮组 -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnSimulateCheck"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition shadow-sm"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>模拟检查更新</span>
+          </button>
+
+          <button
+            id="btnOpenImportModal"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] transition shadow-sm shadow-indigo-200"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>导入最新 data.json</span>
+          </button>
+
+          <button
+            id="btnTopExportMarkdown"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] transition shadow-sm shadow-emerald-200"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>导出 Markdown 计划</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 导航标签页 -->
+      <div class="flex items-center gap-2 mt-5 border-t border-slate-100 pt-3">
+        <button
+          id="tabOverview"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>赛道总览</span>
+          <span id="overviewCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-white text-indigo-600 border border-indigo-100">0</span>
+        </button>
+
+        <button
+          id="tabPlanner"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>我的备赛计划</span>
+          <span id="plannerCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-200/70 text-slate-700">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- 视图一：赛道总览 -->
+    <section id="viewOverview" class="space-y-6 fade-in">
+      <!-- 统计卡片栏 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">当前监控赛道</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm">
+          <p class="text-xs font-medium text-rose-600">即将截稿（≤15天）</p>
+          <p id="statUrgent" class="text-2xl font-extrabold text-rose-600 mt-1 tabular-nums">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-indigo-200/80 shadow-sm">
+          <p class="text-xs font-medium text-indigo-600">进行中 / 新发布</p>
+          <p id="statActive" class="text-2xl font-extrabold text-indigo-600 mt-1 tabular-nums">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm">
+          <p class="text-xs font-medium text-emerald-600">已加入备赛计划</p>
+          <p id="statSelected" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</p>
+        </div>
+      </div>
+
+      <!-- 搜索与筛选工具栏 -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜索赛题名称、赛道分类..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+          />
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
+          <select
+            id="categoryFilter"
+            class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="all">全部分类</option>
+            <option value="专项赛场-文创">专项赛场 - 文创</option>
+            <option value="专项赛场-AI">专项赛场 - AI+设计</option>
+            <option value="命题赛场">命题赛场</option>
+            <option value="教学创新">教学创新竞赛</option>
+          </select>
+
+          <select
+            id="statusFilter"
+            class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="all">全部状态</option>
+            <option value="即将截稿">即将截稿</option>
+            <option value="进行中">进行中</option>
+            <option value="新发布">新发布</option>
+            <option value="即将开放">即将开放</option>
+          </select>
+
+          <select
+            id="sortSelect"
+            class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="deadline-asc">按截稿时间由近到远</option>
+            <option value="deadline-desc">按截稿时间由远到近</option>
+            <option value="default">默认排序</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 赛道卡片网格 -->
+      <div id="competitionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <!-- 空状态 -->
+      <div id="emptyOverview" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+        <p class="text-slate-500 text-sm">没有找到符合条件的赛道，请尝试调整搜索词或筛选条件。</p>
+      </div>
+    </section>
+
+    <!-- 视图二：我的备赛计划 -->
+    <section id="viewPlanner" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">四阶段自动倒推排期（20% / 30% / 35% / 15%）</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            基于基准日期 <span class="font-semibold text-slate-700">2026-12-24</span> 自动计算各阶段起止时间，勾选任务进度会自动保存在浏览器本地。
+          </p>
+        </div>
+        <button
+          id="btnExportMarkdown"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>导出 Markdown 计划</span>
+        </button>
+      </div>
+
+      <div id="plannerList" class="space-y-5"></div>
+
+      <div id="emptyPlanner" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+        <p class="text-slate-600 font-medium">还没有加入任何备赛赛道</p>
+        <p class="text-slate-400 text-sm mt-1">请前往「赛道总览」，点击任意赛道卡片上的「+ 加入备赛计划 / 查看排期」。</p>
+        <button
+          id="btnBackToOverview"
+          type="button"
+          class="mt-4 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition"
+        >
+          去挑选赛道
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 模态框：导入 data.json -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base font-bold text-slate-900">导入最新 data.json</h3>
+        <button id="btnCloseImportModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          你可以直接选择本地的 <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">data.json</code> 文件，或将 GitHub Actions 爬虫生成的 JSON 内容粘贴到下方文本框中。
+        </p>
+        <input id="importFileInput" type="file" accept=".json,application/json" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+        <textarea
+          id="importTextarea"
+          rows="7"
+          placeholder='{"updatedAt":"2026-12-25 09:00:00","tracks":[...]}'
+          class="w-full p-3 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+        ></textarea>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button id="btnCancelImport" type="button" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-200/70 transition">
+          取消
+        </button>
+        <button id="btnConfirmImport" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+          解析并更新看板
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态框：赛道详情（奖项设置 / 作品类别 / 作品规格 / 备注） -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col fade-in">
+      <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/80 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="detailCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-100"></span>
+            <span id="detailStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            <span id="detailDateRange" class="text-xs text-slate-500 tabular-nums"></span>
+          </div>
+          <h3 id="detailTitle" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug"></h3>
+        </div>
+        <button id="btnCloseDetailModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition shrink-0" aria-label="关闭弹窗">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="detailModalBody" class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700"></div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <span class="text-xs text-slate-500">提示：具体参赛要求请以官网最新《命题策略单》为准</span>
+        <div class="flex items-center gap-2.5">
+          <button id="btnDetailCancel" type="button" class="px-4 py-2 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-200/70 transition">
+            关闭
+          </button>
+          <button id="btnDetailJoinPlan" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+            加入备赛计划 / 查看排期
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const REFERENCE_DATE_STR = '2026-12-24';
+    const STORAGE_KEY_SELECTED = 'milan_aap_2027_selected_ids_v1';
+    const STORAGE_KEY_TASKS = 'milan_aap_2027_task_checks_v1';
+
+    const DEFAULT_AWARDS = {
+      description: '按照征集总体设置奖项比例如下：',
+      items: [
+        { level: '一等奖', value: '0.5%', detail: '组委会颁发的证书' },
+        { level: '二等奖', value: '1%', detail: '组委会颁发的证书' },
+        { level: '三等奖', value: '2%', detail: '组委会颁发的证书' }
+      ]
+    };
+
+    const MAX_RATIO_AWARDS = {
+      description: '按照征集总体设置奖项比例上限如下：',
+      items: [
+        { level: '一等奖', value: '≤0.5%', detail: '组委会颁发的证书' },
+        { level: '二等奖', value: '≤1%', detail: '组委会颁发的证书' },
+        { level: '三等奖', value: '≤2%', detail: '组委会颁发的证书' }
+      ]
+    };
+
+    const INITIAL_COMPETITIONS = [
+      {
+        id: 'c-01',
+        category: '专项赛场-文创',
+        categoryLabel: '专项赛场 · 文创产品设计',
+        title: '二十四节气文化作品设计大赛',
+        startDate: '2026-10-20',
+        endDate: '2026-12-31',
+        status: '即将截稿',
+        awards: DEFAULT_AWARDS,
+        workCategories: [
+          { code: 'A', name: '视觉传播（平面设计）类', desc: '插画、漫画、海报、标识、产品包装、表情包等。' },
+          { code: 'B', name: '文创景观类', desc: '工艺品、玩具、文具、饰品、服装、食养生、智能设备等有形景观作品，以及建筑艺术、雕塑、空间设计艺术作品。' },
+          { code: 'C', name: '数字艺术类', desc: '数字游戏作品、VR/AR软件等数字作品，以及静态或动态数字创意影像作品。' },
+          { code: 'D', name: '短视频类', desc: '视频主标题为“触摸时间”，副标题自拟。内容为记录、展示或演绎中国节气、节日的内容，建议时长 2 到 3 分钟。' }
+        ],
+        specs: {
+          image: '单幅作品须A3幅面、纵向构图排版、JPG、RGB或CMYK、不超过3张（系列作品合并为3个文件上传）、分辨率不低于300dpi；动态GIF≥72dpi；单张不超过10M。',
+          video: 'MP4格式，高宽比 9:16 或 16:9，分辨率≥720×1280，时长控制在 300 秒以内；不得自行设置水印或 LOGO，无个人和单位信息。',
+          poster: '1张，编排至赛事系统内模板中；视频类作品需截取不少于5个作品画面排版至统一模板中。',
+          aiPolicy: '本赛道支持采用AI辅助设计，但需要在作品说明的显化位置进行标注。'
+        },
+        notes: [
+          '实物作品尺寸、规格、工艺及材质不限，线上报名只提交实物作品的图片或视频。',
+          '图片类作品创作团队人数不超过3人，指导老师不超过2人；视频类作品创作团队人数不超过5人，指导老师不超过2人。'
+        ]
+      },
+      {
+        id: 'c-02',
+        category: '专项赛场-文创',
+        categoryLabel: '专项赛场 · 文创产品设计',
+        title: '农业农村外事礼品设计专题赛',
+        startDate: '2026-10-15',
+        endDate: '2027-01-20',
+        status: '进行中',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-03',
+        category: '专项赛场-文创',
+        categoryLabel: '专项赛场 · 文创产品设计',
+        title: '数智融境，风物新语文创创新实践设计大赛',
+        startDate: '2026-10-19',
+        endDate: '2027-01-31',
+        status: '进行中',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-04',
+        category: '专项赛场-文创',
+        categoryLabel: '专项赛场 · 文创产品设计',
+        title: '在地文脉中华传统文化创新设计大赛',
+        startDate: '2026-10-27',
+        endDate: '2027-02-04',
+        status: '进行中',
+        awards: MAX_RATIO_AWARDS,
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-05',
+        category: '专项赛场-文创',
+        categoryLabel: '专项赛场 · 文创产品设计',
+        title: '第四届“阳明文创”设计大赛',
+        startDate: '2026-12-23',
+        endDate: '2027-02-28',
+        status: '进行中',
+        awards: DEFAULT_AWARDS,
+        workCategories: [
+          { code: 'A', name: '明确的传播受众场景 / 平面与品牌等', desc: '探索阳明文化的当代传播方式，包括品牌、平面与信息设计、包装、插画、界面设计、时尚景观等。' },
+          { code: 'B', name: '产品设计类', desc: '文创礼品、生活用品、工艺产品、智能产品及其他产品创新方案，鼓励说明材料工艺与制造条件。' },
+          { code: 'C', name: '空间设计类', desc: '结合文化场馆、教育场所及公共空间，包括建筑、环境、陈设、景观、公共设施和互动装置设计等。' },
+          { code: 'D', name: '数字媒体类', desc: '数字IP、动画、短视频、微电影、交互媒体、数字人文虚拟展示等。' }
+        ],
+        specs: {
+          image: '单幅作品须A3幅面、300dpi、JPG、RGB或CMYK；系列作品不超过6件（合并成3件以内上传）；动态GIF不小于72dpi。',
+          video: '高清及以上分辨率，编码格式 H.264、mp4，时长控制在 5 分钟以内，不超过 100M。',
+          poster: '将作品编排至统一模板中，根据不同参与者类别遵循相应的行业规范编排。',
+          aiPolicy: '所有类别均允许使用AI辅助创作，但须以 WORD 文档单独详细说明：1. 哪些设计阶段使用了AI；2. 使用了哪些AI工具；3. 使用AI的过程中用到了哪些提示词。'
+        },
+        notes: [
+          '本赛道限定每位参与者，以第一作者身份投稿一件作品。'
+        ]
+      },
+      {
+        id: 'c-06',
+        category: '专项赛场-文创',
+        categoryLabel: '专项赛场 · 文创产品设计',
+        title: '第七届“好汉杯”八达岭长城文创大赛',
+        startDate: '2026-12-21',
+        endDate: '2027-02-28',
+        status: '新发布',
+        awards: {
+          description: '按固定名额设置奖项（注：评审委员会可以根据本赛项的比赛作品数量与整体质量情况进行相应调整）：',
+          items: [
+            { level: '一等奖', value: '25名', detail: '米兰设计周大赛获奖证书' },
+            { level: '二等奖', value: '50名', detail: '米兰设计周大赛获奖证书' },
+            { level: '三等奖', value: '100名', detail: '米兰设计周大赛获奖证书' }
+          ]
+        },
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: [
+          '评审委员会可以根据本赛项的比赛作品数量与整体质量情况对获奖名额进行相应调整。',
+          '完整作品类别与规格细则待从官网同步。'
+        ]
+      },
+      {
+        id: 'c-07',
+        category: '专项赛场-AI',
+        categoryLabel: '专项赛场 · 人工智能+设计',
+        title: '人工智能+传统文化',
+        startDate: '2026-11-11',
+        endDate: '2027-04-30',
+        status: '进行中',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-08',
+        category: '专项赛场-AI',
+        categoryLabel: '专项赛场 · 人工智能+设计',
+        title: '人工智能+虚实元创',
+        startDate: null,
+        endDate: null,
+        status: '即将开放',
+        awards: DEFAULT_AWARDS,
+        notes: ['赛道尚未开放，待官网发布通知。']
+      },
+      {
+        id: 'c-09',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '第十二届“兔宝宝杯”家居国际设计大赛',
+        startDate: '2026-09-28',
+        endDate: '2027-01-18',
+        status: '进行中',
+        awards: {
+          description: '参考往届奖项比例设置（本届具体名额/比例建议以官网策略单为准）：',
+          items: [
+            { level: '一等奖', value: '0.5%', detail: '组委会颁发的证书（参考往届）' },
+            { level: '二等奖', value: '1%', detail: '组委会颁发的证书（参考往届）' },
+            { level: '三等奖', value: '2%', detail: '组委会颁发的证书（参考往届）' }
+          ]
+        },
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: ['奖项设置参考往届，建议以官网最新《命题策略单》为准。']
+      },
+      {
+        id: 'c-10',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '第二届乡村新消费暨OPC创新实践大赛',
+        startDate: '2026-10-23',
+        endDate: '2027-01-31',
+        status: '进行中',
+        awards: DEFAULT_AWARDS,
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: [
+          '附带长沙市乡村创业基地免费入驻/对接等创业权益。',
+          '完整作品类别与规格细则待从官网同步。'
+        ]
+      },
+      {
+        id: 'c-11',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '毛绒IP及时尚衍生产品设计大赛',
+        startDate: '2026-12-07',
+        endDate: '2027-03-15',
+        status: '新发布',
+        awards: DEFAULT_AWARDS,
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-12',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '“泥火重构·瓷韵新生”陶瓷艺术设计大赛',
+        startDate: '2026-12-08',
+        endDate: '2027-03-15',
+        status: '新发布',
+        awards: MAX_RATIO_AWARDS,
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-13',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '首届民族品牌全链路焕新创意设计大赛',
+        startDate: '2026-12-11',
+        endDate: '2027-03-16',
+        status: '新发布',
+        awards: MAX_RATIO_AWARDS,
+        specs: {
+          aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。'
+        },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-10',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '第二届乡村新消费暨OPC创新实践大赛',
+        startDate: '2026-10-23',
+        endDate: '2027-01-31',
+        status: '进行中',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-11',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '毛绒IP及时尚衍生产品设计大赛',
+        startDate: '2026-12-07',
+        endDate: '2027-03-15',
+        status: '新发布',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-12',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '“泥火重构·瓷韵新生”陶瓷艺术设计大赛',
+        startDate: '2026-12-08',
+        endDate: '2027-03-15',
+        status: '新发布',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-13',
+        category: '命题赛场',
+        categoryLabel: '命题赛场',
+        title: '首届民族品牌全链路焕新创意设计大赛',
+        startDate: '2026-12-11',
+        endDate: '2027-03-16',
+        status: '新发布',
+        awards: DEFAULT_AWARDS,
+        specs: { aiPolicy: '待从官网同步完整《命题策略单》及最新 AI 辅助说明要求。' },
+        notes: ['完整作品类别与规格细则待从官网同步。']
+      },
+      {
+        id: 'c-14',
+        category: '教学创新',
+        categoryLabel: '教学创新竞赛',
+        title: 'AI赋能专业课程改革与AI课程建设',
+        startDate: null,
+        endDate: null,
+        status: '即将开放',
+        awards: DEFAULT_AWARDS,
+        notes: ['赛道尚未开放，待官网发布通知。']
+      },
+      {
+        id: 'c-15',
+        category: '教学创新',
+        categoryLabel: '教学创新竞赛',
+        title: '数智时代产教融合课题、项目和创新案例',
+        startDate: null,
+        endDate: null,
+        status: '即将开放',
+        awards: DEFAULT_AWARDS,
+        notes: ['赛道尚未开放，待官网发布通知。']
+      }
+    ];
+
+    const STAGE_TEMPLATES = [
+      { key: 's1', name: '阶段一：选题调研与规则拆解', ratio: 0.20, desc: '精读命题策略单、确定作品类别与核心受众场景。' },
+      { key: 's2', name: '阶段二：创意草图与概念深化', ratio: 0.30, desc: '完成核心造型/视觉/脚本方案，确认材质工艺或 AI 辅助流程。' },
+      { key: 's3', name: '阶段三：成品制作与效果呈现', ratio: 0.35, desc: '输出高清渲染图、视频剪辑、细节图与三视图等核心文件。' },
+      { key: 's4', name: '阶段四：展板排版与提交核验', ratio: 0.15, desc: '按官方模板排版海报、核对分辨率/格式/AI说明文档并线上投稿。' }
+    ];
+
+    let competitions = [...INITIAL_COMPETITIONS];
+    let selectedIds = loadJSON(STORAGE_KEY_SELECTED, ['c-01', 'c-05']);
+    let taskChecks = loadJSON(STORAGE_KEY_TASKS, {});
+    let currentTab = 'overview';
+    let currentDetailCompId = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('localStorage 写入失败:', e);
+      }
+    }
+
+    function parseDate(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj.getTime());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function getDaysLeft(endDateStr) {
+      if (!endDateStr) return null;
+      const ref = parseDate(REFERENCE_DATE_STR);
+      const end = parseDate(endDateStr);
+      if (!ref || !end) return null;
+      return Math.ceil((end.getTime() - ref.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function getCategoryStyle(category) {
+      if (category === '专项赛场-文创') return 'bg-violet-50 text-violet-700 border-violet-200';
+      if (category === '专项赛场-AI') return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+      if (category === '命题赛场') return 'bg-amber-50 text-amber-700 border-amber-200';
+      if (category === '教学创新') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-slate-900 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    function buildSchedule(item) {
+      const daysLeft = getDaysLeft(item.endDate);
+      if (daysLeft === null || daysLeft <= 0) return [];
+      const refDate = parseDate(REFERENCE_DATE_STR);
+      let cursor = new Date(refDate.getTime());
+      let usedDays = 0;
+
+      return STAGE_TEMPLATES.map((tpl, idx) => {
+        const isLast = idx === STAGE_TEMPLATES.length - 1;
+        const duration = isLast
+          ? Math.max(1, daysLeft - usedDays)
+          : Math.max(1, Math.round(daysLeft * tpl.ratio));
+        const start = new Date(cursor.getTime());
+        const end = addDays(start, Math.max(0, duration - 1));
+        cursor = addDays(end, 1);
+        usedDays += duration;
+        return {
+          ...tpl,
+          taskId: `${item.id}_${tpl.key}`,
+          startStr: formatDate(start),
+          endStr: formatDate(end),
+          days: duration
+        };
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const isOverview = tab === 'overview';
+      document.getElementById('viewOverview').classList.toggle('hidden', !isOverview);
+      document.getElementById('viewPlanner').classList.toggle('hidden', isOverview);
+
+      const tabOverview = document.getElementById('tabOverview');
+      const tabPlanner = document.getElementById('tabPlanner');
+
+      if (isOverview) {
+        tabOverview.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 transition';
+        tabPlanner.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition';
+      } else {
+        tabPlanner.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 transition';
+        tabOverview.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 border border-transparent transition';
+      }
+      renderAll();
+    }
+
+    function renderStats() {
+      const total = competitions.length;
+      const urgent = competitions.filter(c => {
+        const d = getDaysLeft(c.endDate);
+        return (d !== null && d >= 0 && d <= 15) || c.status === '即将截稿';
+      }).length;
+      const active = competitions.filter(c => c.status === '进行中' || c.status === '新发布').length;
+      const selectedCount = selectedIds.filter(id => competitions.some(c => c.id === id)).length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statUrgent').textContent = urgent;
+      document.getElementById('statActive').textContent = active;
+      document.getElementById('statSelected').textContent = selectedCount;
+      document.getElementById('overviewCountBadge').textContent = total;
+      document.getElementById('plannerCountBadge').textContent = selectedCount;
+    }
+
+    function renderOverview() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+
+      let filtered = competitions.filter(item => {
+        const matchKeyword = !keyword ||
+          item.title.toLowerCase().includes(keyword) ||
+          (item.categoryLabel || item.category).toLowerCase().includes(keyword);
+        const matchCat = cat === 'all' || item.category === cat;
+        const days = getDaysLeft(item.endDate);
+        const isUrgent = days !== null && days >= 0 && days <= 15;
+        let matchStatus = true;
+        if (status === '即将截稿') {
+          matchStatus = isUrgent || item.status === '即将截稿';
+        } else if (status !== 'all') {
+          matchStatus = item.status === status;
+        }
+        return matchKeyword && matchCat && matchStatus;
+      });
+
+      if (sort === 'deadline-asc') {
+        filtered.sort((a, b) => (getDaysLeft(a.endDate) ?? 9999) - (getDaysLeft(b.endDate) ?? 9999));
+      } else if (sort === 'deadline-desc') {
+        filtered.sort((a, b) => (getDaysLeft(b.endDate) ?? -9999) - (getDaysLeft(a.endDate) ?? -9999));
+      }
+
+      const grid = document.getElementById('competitionGrid');
+      const empty = document.getElementById('emptyOverview');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const days = getDaysLeft(item.endDate);
+        const isUrgent = days !== null && days >= 0 && days <= 15;
+        const isSelected = selectedIds.includes(item.id);
+        const hasFullDetails = Array.isArray(item.workCategories) && item.workCategories.length > 0;
+
+        let badgeClass = 'bg-slate-100 text-slate-600';
+        let badgeText = item.status || '即将开放';
+        if (isUrgent || item.status === '即将截稿') {
+          badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
+          badgeText = '● 即将截稿';
+        } else if (item.status === '新发布') {
+          badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badgeText = '新发布';
+        } else if (item.status === '进行中') {
+          badgeClass = 'bg-indigo-50 text-indigo-700 border border-indigo-100';
+          badgeText = '进行中';
+        }
+
+        const dateLine = item.startDate && item.endDate
+          ? `${item.startDate} 至 ${item.endDate}`
+          : '投稿时间：待公布';
+
+        const countdownHtml = days !== null
+          ? `<span class="text-xs font-semibold ${isUrgent ? 'text-rose-600' : 'text-indigo-600'}">剩 <span class="text-lg font-extrabold tabular-nums">${days}</span> 天</span>`
+          : `<span class="text-xs text-slate-400">待开放</span>`;
+
+        return `
+          <article class="bg-white rounded-2xl p-5 border ${isSelected ? 'border-indigo-300 ring-1 ring-indigo-100' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium border ${getCategoryStyle(item.category)}">
+                  ${item.category}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">
+                  ${badgeText}
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.75rem]">
+                ${item.title}
+              </h3>
+              ${hasFullDetails ? `
+                <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-medium border border-amber-200/60">
+                  已录入完整奖项 / 规格细则
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1.5 tabular-nums">
+                  <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  ${dateLine}
+                </span>
+                ${countdownHtml}
+              </div>
+
+              <div class="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  data-action="open-detail"
+                  data-id="${item.id}"
+                  class="w-full py-2 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-slate-200/80"
+                >
+                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>查看详情（奖项/规格）</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="toggle-plan"
+                  data-id="${item.id}"
+                  class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 ${
+                    isSelected
+                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
+                      : 'bg-slate-900 text-white hover:bg-indigo-600 shadow-sm'
+                  }"
+                >
+                  ${isSelected ? `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>已加入备赛计划 / 查看排期</span>
+                  ` : `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>+ 加入备赛计划 / 查看排期</span>
+                  `}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderPlanner() {
+      const list = document.getElementById('plannerList');
+      const empty = document.getElementById('emptyPlanner');
+      const chosen = competitions.filter(c => selectedIds.includes(c.id));
+
+      if (chosen.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = chosen.map(item => {
+        const schedule = buildSchedule(item);
+        const days = getDaysLeft(item.endDate);
+        const doneCount = schedule.filter(s => !!taskChecks[s.taskId]).length;
+        const progress = schedule.length > 0 ? Math.round((doneCount / schedule.length) * 100) : 0;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 bg-slate-50/70 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded text-xs font-medium border ${getCategoryStyle(item.category)}">${item.category}</span>
+                  <span class="text-xs text-slate-500 tabular-nums">${item.endDate ? `截稿：${item.endDate}（剩 ${days} 天）` : '待公布截稿日期'}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">${item.title}</h3>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-action="open-detail"
+                  data-id="${item.id}"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition"
+                >
+                  查看奖项/规格
+                </button>
+                <button
+                  type="button"
+                  data-action="remove-plan"
+                  data-id="${item.id}"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition"
+                >
+                  移出计划
+                </button>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              ${schedule.length > 0 ? `
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-slate-500 font-medium">完成进度</span>
+                    <span class="font-bold text-indigo-600">${doneCount} / ${schedule.length}（${progress}%）</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width:${progress}%"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${schedule.map(s => {
+                    const checked = !!taskChecks[s.taskId];
+                    return `
+                      <label class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200'} cursor-pointer hover:border-indigo-300 transition">
+                        <input
+                          type="checkbox"
+                          data-action="toggle-task"
+                          data-task-id="${s.taskId}"
+                          ${checked ? 'checked' : ''}
+                          class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+                        />
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">${s.name}</span>
+                            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${Math.round(s.ratio * 100)}%</span>
+                          </div>
+                          <p class="text-xs text-slate-500 mt-1">${s.desc}</p>
+                          <p class="text-[11px] text-indigo-600 font-medium mt-1.5 tabular-nums">${s.startStr} 至 ${s.endStr}（${s.days} 天）</p>
+                        </div>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+                  该赛道暂无有效截稿日期，待官网公布后可自动生成四阶段倒推排期。
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderOverview();
+      renderPlanner();
+    }
+
+    function openDetailModal(compId) {
+      const item = competitions.find(c => c.id === compId);
+      if (!item) return;
+      currentDetailCompId = item.id;
+
+      const daysLeft = getDaysLeft(item.endDate);
+      const isUrgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= 15;
+      const isSelected = selectedIds.includes(item.id);
+
+      document.getElementById('detailCategoryBadge').textContent = item.categoryLabel || item.category;
+      document.getElementById('detailCategoryBadge').className = `inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium border ${getCategoryStyle(item.category)}`;
+
+      const statusBadge = document.getElementById('detailStatusBadge');
+      if (isUrgent) {
+        statusBadge.textContent = `即将截稿（剩 ${daysLeft} 天）`;
+        statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (item.status === '新发布') {
+        statusBadge.textContent = '新发布';
+        statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (item.status === '进行中') {
+        statusBadge.textContent = daysLeft !== null ? `进行中（剩 ${daysLeft} 天）` : '进行中';
+        statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100';
+      } else {
+        statusBadge.textContent = item.status || '即将开放';
+        statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+      }
+
+      document.getElementById('detailDateRange').textContent =
+        item.startDate && item.endDate ? `投稿时间：${item.startDate} 至 ${item.endDate}` : '投稿时间：待公布';
+      document.getElementById('detailTitle').textContent = item.title;
+
+      const awards = item.awards || DEFAULT_AWARDS;
+      const awardsHTML = `
+        <section class="space-y-2.5">
+          <h4 class="text-base font-bold text-slate-900">🏆 奖项设置</h4>
+          <p class="text-xs text-slate-500">${awards.description || '按照征集总体设置奖项比例如下：'}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${(awards.items || []).map(a => `
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-center">
+                <div class="text-sm font-bold text-amber-900">${a.level}</div>
+                <div class="text-2xl font-extrabold text-amber-600 my-1 tabular-nums">${a.value ?? a.ratio ?? '—'}</div>
+                <div class="text-xs text-amber-800/80">${a.detail}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      const cats = item.workCategories || [];
+      const catsHTML = `
+        <section class="space-y-2.5">
+          <h4 class="text-base font-bold text-slate-900">📂 作品类别</h4>
+          ${cats.length > 0 ? `
+            <div class="space-y-2">
+              ${cats.map(c => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="font-bold text-indigo-700">${c.code}. ${c.name}：</span>
+                  <span class="text-slate-700 leading-relaxed">${c.desc}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500 text-xs">
+              暂未录入该赛道的 A/B/C/D 细分作品类别，请等待 GitHub Actions 爬虫同步官网《命题策略单》，或点击右上角「导入最新 data.json」。
+            </div>
+          `}
+        </section>
+      `;
+
+      const s = item.specs || {};
+      const hasSpecs = s.image || s.video || s.poster || s.aiPolicy;
+      const specsHTML = `
+        <section class="space-y-2.5">
+          <h4 class="text-base font-bold text-slate-900">📐 作品规格要求与 AI 辅助说明</h4>
+          ${hasSpecs ? `
+            <div class="space-y-2.5 bg-white rounded-xl border border-slate-200/80 p-4">
+              ${s.image ? `<div><span class="font-bold text-slate-900">🖼️ 图片作品：</span><span class="leading-relaxed">${s.image}</span></div>` : ''}
+              ${s.video ? `<div class="pt-2 border-t border-slate-100"><span class="font-bold text-slate-900">🎬 视频作品：</span><span class="leading-relaxed">${s.video}</span></div>` : ''}
+              ${s.poster ? `<div class="pt-2 border-t border-slate-100"><span class="font-bold text-slate-900">📋 展示海报：</span><span class="leading-relaxed">${s.poster}</span></div>` : ''}
+              ${s.aiPolicy ? `<div class="mt-2 p-3 rounded-xl bg-blue-50 text-blue-900 border border-blue-200/80"><span class="font-bold">🤖 AI 辅助说明：</span><span class="leading-relaxed">${s.aiPolicy}</span></div>` : ''}
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-500 text-xs">
+              暂未录入图片、视频、展示海报及 AI 辅助说明等具体规格，请以官网最新通知为准。
+            </div>
+          `}
+        </section>
+      `;
+
+      const notes = item.notes || [];
+      const notesHTML = notes.length > 0 ? `
+        <section class="space-y-2">
+          <h4 class="text-base font-bold text-slate-900">⚠️ 注意与备注</h4>
+          <div class="p-4 rounded-xl bg-rose-50/80 border border-rose-200/80 text-rose-900">
+            <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm leading-relaxed">
+              ${notes.map(n => `<li>${n}</li>`).join('')}
+            </ul>
+          </div>
+        </section>
+      ` : '';
+
+      document.getElementById('detailModalBody').innerHTML = awardsHTML + catsHTML + specsHTML + notesHTML;
+
+      const joinBtn = document.getElementById('btnDetailJoinPlan');
+      joinBtn.textContent = isSelected ? '已加入 · 前往查看排期' : '+ 加入备赛计划 / 查看排期';
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentDetailCompId = null;
+    }
+
+    function openImportModal() {
+      const modal = document.getElementById('importModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('importModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportMarkdown() {
+      const chosen = competitions.filter(c => selectedIds.includes(c.id));
+      if (chosen.length === 0) {
+        showToast('请先将至少一个赛道加入备赛计划', 'error');
+        return;
+      }
+
+      let md = `# 2027 第十一届米兰设计周大赛 · 备赛计划表\n\n`;
+      md += `> 生成基准日期：${REFERENCE_DATE_STR}\n\n`;
+
+      chosen.forEach((item, idx) => {
+        md += `## ${idx + 1}. ${item.title}\n`;
+        md += `- **分类**：${item.categoryLabel || item.category}\n`;
+        md += `- **投稿时间**：${item.startDate && item.endDate ? `${item.startDate} 至 ${item.endDate}` : '待公布'}\n`;
+        const schedule = buildSchedule(item);
+        if (schedule.length > 0) {
+          md += `\n### 四阶段排期\n`;
+          schedule.forEach(s => {
+            const done = taskChecks[s.taskId] ? 'x' : ' ';
+            md += `- [${done}] **${s.name}**（${s.startStr} 至 ${s.endStr}，${s.days}天）— ${s.desc}\n`;
+          });
+        }
+        md += `\n---\n\n`;
+      });
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `米兰设计周大赛备赛计划_${REFERENCE_DATE_STR}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出 Markdown 备赛计划', 'success');
+    }
+
+    // 绑定所有事件
+    document.getElementById('tabOverview').addEventListener('click', () => switchTab('overview'));
+    document.getElementById('tabPlanner').addEventListener('click', () => switchTab('planner'));
+    document.getElementById('btnBackToOverview').addEventListener('click', () => switchTab('overview'));
+
+    document.getElementById('searchInput').addEventListener('input', renderOverview);
+    document.getElementById('categoryFilter').addEventListener('change', renderOverview);
+    document.getElementById('statusFilter').addEventListener('change', renderOverview);
+    document.getElementById('sortSelect').addEventListener('change', renderOverview);
+
+    document.getElementById('btnSimulateCheck').addEventListener('click', () => {
+      document.getElementById('snapshotBadge').innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        当前数据快照：2026-12-24（刚刚检查 · 无新增变更）
+      `;
+      showToast('检查完成：当前已是最新赛道快照', 'info');
+    });
+
+    document.getElementById('btnOpenImportModal').addEventListener('click', openImportModal);
+    document.getElementById('btnCloseImportModal').addEventListener('click', closeImportModal);
+    document.getElementById('btnCancelImport').addEventListener('click', closeImportModal);
+    document.getElementById('importModal').addEventListener('click', (e) => {
+      if (e.target.id === 'importModal') closeImportModal();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('importTextarea').value = ev.target.result || '';
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('btnConfirmImport').addEventListener('click', () => {
+      const raw = document.getElementById('importTextarea').value.trim();
+      if (!raw) {
+        showToast('请先选择文件或粘贴 JSON 内容', 'error');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        const tracks = Array.isArray(parsed) ? parsed : parsed.tracks;
+        if (!Array.isArray(tracks) || tracks.length === 0) {
+          throw new Error('格式不正确');
+        }
+        competitions = tracks.map((t, idx) => ({
+          id: t.id || `imp-${idx}`,
+          category: t.category || '命题赛场',
+          categoryLabel: t.categoryLabel || t.category || '命题赛场',
+          title: t.title || '未命名赛题',
+          startDate: t.startDate || null,
+          endDate: t.endDate || null,
+          status: t.status || '进行中',
+          awards: t.awards || DEFAULT_AWARDS,
+          workCategories: t.workCategories || [],
+          specs: t.specs || {},
+          notes: t.notes || []
+        }));
+        if (parsed.updatedAt) {
+          document.getElementById('snapshotBadge').innerHTML = `
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            当前数据快照：${parsed.updatedAt}（已导入）
+          `;
+        }
+        closeImportModal();
+        renderAll();
+        showToast(`成功导入 ${competitions.length} 条赛道数据`, 'success');
+      } catch (err) {
+        showToast('JSON 解析失败，请检查数据格式', 'error');
+      }
+    });
+
+    document.getElementById('competitionGrid').addEventListener('click', (e) => {
+      const detailBtn = e.target.closest('button[data-action="open-detail"]');
+      if (detailBtn) {
+        openDetailModal(detailBtn.dataset.id);
+        return;
+      }
+      const btn = e.target.closest('button[data-action="toggle-plan"]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (selectedIds.includes(id)) {
+        switchTab('planner');
+      } else {
+        selectedIds.push(id);
+        saveJSON(STORAGE_KEY_SELECTED, selectedIds);
+        renderAll();
+        showToast('已加入「我的备赛计划」并自动生成排期', 'success');
+      }
+    });
+
+    document.getElementById('plannerList').addEventListener('click', (e) => {
+      const detailBtn = e.target.closest('button[data-action="open-detail"]');
+      if (detailBtn) {
+        openDetailModal(detailBtn.dataset.id);
+        return;
+      }
+      const removeBtn = e.target.closest('button[data-action="remove-plan"]');
+      if (removeBtn) {
+        const id = removeBtn.dataset.id;
+        selectedIds = selectedIds.filter(x => x !== id);
+        saveJSON(STORAGE_KEY_SELECTED, selectedIds);
+        renderAll();
+        showToast('已移出备赛计划', 'info');
+      }
+    });
+
+    document.getElementById('plannerList').addEventListener('change', (e) => {
+      const checkbox = e.target.closest('input[data-action="toggle-task"]');
+      if (!checkbox) return;
+      taskChecks[checkbox.dataset.taskId] = checkbox.checked;
+      saveJSON(STORAGE_KEY_TASKS, taskChecks);
+      renderPlanner();
+    });
+
+    document.getElementById('btnCloseDetailModal').addEventListener('click', closeDetailModal);
+    document.getElementById('btnDetailCancel').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+    });
+    document.getElementById('btnDetailJoinPlan').addEventListener('click', () => {
+      if (!currentDetailCompId) return;
+      const id = currentDetailCompId;
+      closeDetailModal();
+      if (!selectedIds.includes(id)) {
+        selectedIds.push(id);
+        saveJSON(STORAGE_KEY_SELECTED, selectedIds);
+        renderAll();
+        showToast('已加入「我的备赛计划」并自动生成排期', 'success');
+      }
+      switchTab('planner');
+    });
+
+    document.getElementById('btnExportMarkdown').addEventListener('click', exportMarkdown);
+    document.getElementById('btnTopExportMarkdown').addEventListener('click', exportMarkdown);
+
+    // 初始化渲染
+    renderAll();
+  </script>
+</body>
+</html>
